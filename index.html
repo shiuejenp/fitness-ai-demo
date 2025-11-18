@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FitBot AI - 健身房專用智能客服系統</title>
+    <meta name='robots' content='max-image-preview:large' />
+    <link rel='stylesheet' href='//fonts.googleapis.com/css?family=Poppins:400,500,600,700,800' type='text/css' media='all' />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 核心樣式 (維持原網站的藍綠色系風格) --- */
+        :root {
+            --primary-color: #008b9e; /* 品牌主色 */
+            --text-color: #5f5f5f;
+            --heading-color: #282835;
+            --footer-bg-top: #28292a;
+            --footer-bg-bottom: #0c0808;
+        }
+
+        body {
+            font-family: 'Poppins', 'Microsoft JhengHei', sans-serif;
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            background-color: #fff;
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        a:hover { color: var(--primary-color); }
+        ul { list-style: none; padding: 0; margin: 0; }
+
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* --- Header 標頭區 --- */
+        header {
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Logo 設計 */
+        .logo-icon {
+            font-size: 32px;
+            color: var(--primary-color);
+        }
+        .logo-text h1 {
+            font-size: 22px;
+            color: var(--heading-color);
+            margin: 0;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+        .logo-text p {
+            font-size: 12px;
+            margin: 0;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* 導覽列 */
+        .main-menu ul {
+            display: flex;
+            gap: 30px;
+        }
+        .main-menu a {
+            font-size: 16px;
+            font-weight: 500;
+            color: #737373;
+            padding: 10px 0;
+            position: relative;
+        }
+        .main-menu a:hover, .main-menu a.active {
+            color: var(--primary-color);
+        }
+        
+        /* 手機版選單隱藏 (簡易版) */
+        @media (max-width: 768px) {
+            .main-menu { display: none; }
+        }
+
+        /* --- Banner 橫幅區 --- */
+        .banner-wrapper {
+            /* 使用 Unsplash 健身房相關圖片 */
+            background-image: url('https://images.unsplash.com/photo-1599058945522-28d584b6f0ff?q=80&w=2069&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .banner-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5); /* 黑色遮罩讓文字更清楚 */
+        }
+        .banner-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            color: #fff;
+        }
+        .banner-title {
+            font-size: 40px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .banner-subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        /* --- 內容區 --- */
+        #content {
+            padding: 60px 0;
+        }
+
+        /* Tab 分頁樣式 */
+        .su-tabs {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            background: #fff;
+        }
+
+        .su-tabs-nav {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .su-tabs-nav span {
+            flex: 1;
+            text-align: center;
+            padding: 18px 0;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+        
+        .su-tabs-nav span:hover {
+            background: #eee;
+            color: var(--primary-color);
+        }
+
+        .su-tabs-nav span.active {
+            background: #fff;
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .su-tabs-panes {
+            padding: 30px;
+        }
+
+        .su-tabs-pane {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .su-tabs-pane.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 資料表格樣式 */
+        .posts-data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .posts-data-table th {
+            text-align: left;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: #fff;
+            font-weight: 500;
+            border-radius: 4px 4px 0 0;
+        }
+        .posts-data-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #555;
+        }
+        .posts-data-table tr:last-child td { border-bottom: none; }
+        .posts-data-table tr:hover td {
+            background-color: #f9fdfe;
+            color: var(--primary-color);
+        }
+        .date-col { width: 140px; color: #888; font-size: 0.9em; text-align: right; }
+        
+        /* 標籤樣式 */
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #fff;
+            margin-right: 8px;
+        }
+        .tag-new { background-color: #ff6b6b; }
+        .tag-update { background-color: #4ecdc4; }
+
+        /* --- Footer 頁尾 --- */
+        .footer-top {
+            background-color: var(--footer-bg-top);
+            padding: 60px 0;
+            color: #ccc;
+        }
+        .footer-cols {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+        .footer-col {
+            flex: 1;
+            min-width: 280px;
+        }
+        .footer-col h2 {
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 12px;
+        }
+        .footer-col ul li {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .footer-col ul li i { color: var(--primary-color); width: 20px;}
+
+        .footer-bottom {
+            background-color: var(--footer-bg-bottom);
+            padding: 20px 0;
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+        }
+
+        /* --- RWD 響應式修正 --- */
+        @media (max-width: 768px) {
+            .su-tabs-nav { flex-direction: column; }
+            .posts-data-table thead { display: none; }
+            .posts-data-table tr { display: block; margin-bottom: 15px; border: 1px solid #eee; border-radius: 8px; padding: 10px; }
+            .posts-data-table td { display: block; padding: 5px 0; border: none; }
+            .date-col { text-align: left; font-size: 12px; color: #999; }
+            .banner-title { font-size: 28px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="container header-inner">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-dumbbell"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>FitBot AI</h1>
+                    <p>智慧健身客服解決方案</p>
+                </div>
+            </div>
+            <nav class="main-menu">
+                <ul>
+                    <li><a href="#" class="active">首頁</a></li>
+                    <li><a href="#">核心功能</a></li>
+                    <li><a href="#">解決方案</a></li>
+                    <li><a href="#">成功案例</a></li>
+                    <li><a href="#">聯絡我們</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="banner-wrapper">
+        <div class="banner-content">
+            <h1 class="banner-title">讓 AI 成為您的金牌教練助理</h1>
+            <p class="banner-subtitle">24 小時自動回覆、課程預約、健康諮詢，提升 200% 營運效率</p>
+        </div>
+    </div>
+
+    <div id="content" class="container">
+
+        <div class="su-tabs">
+            <div class="su-tabs-nav">
+                <span class="active" onclick="openTab(event, 'features')">最新功能發布</span>
+                <span onclick="openTab(event, 'scenarios')">健身應用場景</span>
+                <span onclick="openTab(event, 'cases')">客戶成功案例</span>
+                <span onclick="openTab(event, 'updates')">系統維護公告</span>
+            </div>
+
+            <div class="su-tabs-panes">
+                
+                <div id="features" class="su-tabs-pane active">
+                    <table class="posts-data-table">
+                        <thead>
+                            <tr>
+                                <th>功能更新項目</th>
+                                <th class="date-col">上線日期</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="tag tag-new">New</span><a href="#"><b>Inbody 數據串接：</b> AI 自動讀取測量結果，生成個人化飲食建議報告</a></td>
+                                <td class="date-col">2025/11/18</td>
+                            </tr>
+                            <tr>
+                                <td><span class="tag tag-new">New</span><a href="#"><b>Line 官方帳號整合：</b> 讓會員直接在 Line 上預約團課與請假</a></td>
+                                <td class="date-col">2025/11/10</td>
+                            </tr>
+                            <tr>
+                                <td><span class="tag tag-update">Update</span><a href="#"><b>智能排課演算法 v2.0：</b> 根據教練空檔與會員習慣，自動推薦最佳時段</a></td>
+                                <td class="date-col">2025/10/24</td>
+                            </tr>
+                            <tr>
+                                <td><span class="tag tag-update">Update</span><a href="#"><b>語音辨識客服：</b> 支援手機語音輸入查詢會籍，辨識率提升至 98%</a></td>
+                                <td class="date-col">2025/10/05</td>
+                            </tr>
+                            <tr>
+                                <td><a href="#"><b>會員流失預警系統：</b> AI 分析打卡頻率，自動發送關懷訊息給低活躍會員</a></td>
+                                <td class="date-col">2025/09/15</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="scenarios" class="su-tabs-pane">
+                    <table class="posts-data-table">
+                        <thead>
+                            <tr>
+                                <th>痛點解決與應用</th>
+                                <th class="date-col">適用場館</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><a href="#"><b>櫃檯無人化：</b> 深夜時段由 AI 處理入場問題、器材報修與會籍暫停</a></td>
+                                <td class="date-col">24H 健身房</td>
+                            </tr>
+                            <tr>
+                                <td><a href="#"><b>團課候補自動通知：</b> 有人取消課程時，系統自動依序通知候補名單</a></td>
+                                <td class="date-col">瑜珈/有氧教室</td>
+                            </tr>
+                            <tr>
+                                <td><a href="#"><b>教練銷售助手：</b> AI 整理會員體驗課後的反饋，提供教練銷售話術建議</a></td>
+                                <td class="date-col">私人教練工作室</td>
+                            </tr>
+                            <tr>
+                                <td><a href="#"><b>飲食拍照計算：</b> 會員上傳便當照片，AI 3秒內計算熱量與蛋白質</a></td>
+                                <td class="date-col">減重專門店</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="cases" class="su-tabs-pane">
+                    <table class="posts-data-table">
+                        <thead>
+                            <tr>
+                                <th>合作夥伴成效</th>
+                                <th class="date-col">關鍵數據</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><a href="#"><b>【MusclePower 連鎖健身】</b> 導入 FitBot 智能客服，夜間人力成本降低 80%</a></td>
+                                <td class="date-col">節省 120 萬/年</td>
+                            </tr>
+                            <tr>
+                                <td><a href="#"><b>【ZenYoga 瑜珈會館】</b> 使用自動候補系統，熱門課程滿班率提升至 99%</a></td>
+                                <td class="date-col">營收 +15%</td>
+                            </tr>
+                            <tr>
+                                <td><a href="#"><b>【CrossFit 挑戰者】</b> 透過 AI 流失預警，成功挽回 300 名即將退費會員</a></td>
+                                <td class="date-col">留存率 +20%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                 <div id="updates" class="su-tabs-pane">
+                    <table class="posts-data-table">
+                        <thead>
+                            <tr>
+                                <th>公告標題</th>
+                                <th class="date-col">發布日期</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><a href="#">【系統升級】將於 11/25 凌晨 03:00 進行雲端資料庫擴容，暫停服務 15 分鐘</a></td>
+                                <td class="date-col">2025/11/20</td>
+                            </tr>
+                            <tr>
+                                <td><a href="#">【資安公告】本系統已通過 ISO 27001 資訊安全認證，請安心使用</a></td>
+                                <td class="date-col">2025/10/01</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer-top">
+        <div class="container">
+            <div class="footer-cols">
+                <div class="footer-col">
+                    <h2>FitBot AI 團隊</h2>
+                    <p>我們是一群熱愛運動的工程師與資料科學家。</p>
+                    <p>致力於利用 Generative AI 技術，幫助健身產業完成數位轉型，創造更好的運動體驗。</p>
+                </div>
+                <div class="footer-col">
+                    <h2>聯絡我們</h2>
+                    <ul>
+                        <li><i class="fa-solid fa-location-dot"></i> 台北市信義區軟體園區路 88 號</li>
+                        <li><i class="fa-solid fa-envelope"></i> business@fitbot-ai.com</li>
+                        <li><i class="fa-solid fa-phone"></i> (02) 2345-6789 (週一至週五 09:00-18:00)</li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h2>關注動態</h2>
+                    <p>追蹤我們的社群，獲取最新健身科技資訊。</p>
+                    <div style="font-size: 24px; margin-top: 10px;">
+                        <a href="#" style="margin-right: 15px;"><i class="fa-brands fa-facebook"></i></a>
+                        <a href="#" style="margin-right: 15px;"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <div class="footer-bottom">
+        <div class="container">
+            &copy; 2025 FitBot AI Solutions. All rights reserved.
+        </div>
+    </div>
+
+    <script>
+        function openTab(evt, tabName) {
+            // 隱藏所有內容
+            var tabcontent = document.getElementsByClassName("su-tabs-pane");
+            for (var i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active");
+                // 為了確保動畫重播，短暫設為 none (CSS處理)
+                tabcontent[i].style.display = "none";
+            }
+
+            // 移除按鈕 active 樣式
+            var tablinks = document.getElementsByClassName("su-tabs-nav")[0].getElementsByTagName("span");
+            for (var i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+
+            // 顯示選中的內容
+            var selectedTab = document.getElementById(tabName);
+            selectedTab.style.display = "block";
+            // 些微延遲以觸發 CSS 動畫
+            setTimeout(function(){
+                selectedTab.classList.add("active");
+            }, 10);
+            
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+
+</body>
+</html>
